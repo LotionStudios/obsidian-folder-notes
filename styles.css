@@ -371,3 +371,45 @@ body.fn-hide-collapse-icon.only-has-folder-note:not(.is-collapsed):not(.show-fol
 	width: var(--icon-xs);
 	height: var(--icon-xs);
 }
+
+/* Folder-note badge: drawn after the name, small and accent colored,
+   so it reads as status rather than as a chosen icon. */
+.nav-folder-title .fn-folder-note-icon {
+	margin-inline-start: var(--size-4-1);
+	margin-inline-end: 0;
+	color: var(--text-accent);
+	opacity: 0.8;
+}
+
+.nav-folder-title .fn-folder-note-icon svg {
+	width: 12px;
+	height: 12px;
+}
+
+/* User-assigned icon: drawn before the name at normal icon size and color. */
+.nav-file-title .fn-custom-icon,
+.nav-folder-title .fn-custom-icon {
+	display: inline-flex;
+	align-items: center;
+	flex-shrink: 0;
+	margin-inline-end: var(--size-4-1);
+	color: var(--icon-color);
+}
+
+.nav-file-title .fn-custom-icon svg,
+.nav-folder-title .fn-custom-icon svg {
+	width: var(--icon-s);
+	height: var(--icon-s);
+}
+
+/* Icon picker rows */
+.fn-icon-picker-item {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+}
+
+.fn-icon-picker-preview {
+	display: inline-flex;
+	color: var(--icon-color);
+}

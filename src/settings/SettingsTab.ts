@@ -57,6 +57,9 @@ export interface FolderNotesSettings {
 	boldName: boolean;
 	folderNoteIcon: boolean;
 	folderNoteIconName: string;
+	customIconsEnabled: boolean;
+	customIcons: Record<string, string>;
+	recentIcons: string[];
 	boldNameInPath: boolean;
 	cursiveName: boolean;
 	cursiveNameInPath: boolean;
@@ -154,6 +157,9 @@ export const DEFAULT_SETTINGS: FolderNotesSettings = {
 	boldName: false,
 	folderNoteIcon: true,
 	folderNoteIconName: 'file-text',
+	customIconsEnabled: true,
+	customIcons: {},
+	recentIcons: [],
 	boldNameInPath: false,
 	cursiveName: false,
 	cursiveNameInPath: false,

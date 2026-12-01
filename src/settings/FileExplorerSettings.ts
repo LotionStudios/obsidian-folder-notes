@@ -112,8 +112,8 @@ export async function renderFileExplorer(settingsTab: SettingsTab): Promise<void
 	settingsTab.settingsPage.createEl('h3', { text: 'Style settings' });
 
 	new Setting(containerEl)
-		.setName('Show icon on folders with a folder note')
-		.setDesc('Show a Lucide icon before the name of every folder that has a folder note. Display only; folder names are not changed.')
+		.setName('Show badge on folders with a folder note')
+		.setDesc('Show a small Lucide badge after the name of every folder that has a folder note. Display only; folder names are not changed.')
 		.addToggle((toggle) =>
 			toggle
 				.setValue(settingsTab.plugin.settings.folderNoteIcon)
@@ -125,7 +125,7 @@ export async function renderFileExplorer(settingsTab: SettingsTab): Promise<void
 		);
 
 	new Setting(containerEl)
-		.setName('Folder note icon')
+		.setName('Folder note badge icon')
 		.setDesc(`Lucide icon name, for example ${DEFAULT_FOLDER_NOTE_ICON}, notebook-text or star (see lucide.dev). Unknown names fall back to ${DEFAULT_FOLDER_NOTE_ICON}.`)
 		.addText((text) =>
 			text
@@ -138,6 +138,20 @@ export async function renderFileExplorer(settingsTab: SettingsTab): Promise<void
 				}),
 		);
 
+
+	const customIconCount = Object.keys(settingsTab.plugin.settings.customIcons ?? {}).length;
+	new Setting(containerEl)
+		.setName('Custom icons')
+		.setDesc(`Let any file or folder have its own Lucide icon, shown before its name in the file explorer. Right-click an item and choose Set icon, or use the command palette. Turning this off hides the icons but keeps your choices (${customIconCount} saved).`)
+		.addToggle((toggle) =>
+			toggle
+				.setValue(settingsTab.plugin.settings.customIconsEnabled)
+				.onChange(async (value) => {
+					settingsTab.plugin.settings.customIconsEnabled = value;
+					await settingsTab.plugin.saveSettings();
+					settingsTab.plugin.customIcons?.refresh();
+				}),
+		);
 
 	new Setting(containerEl)
 		.setName('Highlight folder in the file explorer')

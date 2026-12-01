@@ -274,13 +274,19 @@ export function syncFolderNoteIcon(
 	if (!show || !plugin.settings.folderNoteIcon) return;
 	if (!folderTitleEl.classList.contains('nav-folder-title')) return;
 
-	const iconEl = createSpan({ cls: FOLDER_NOTE_ICON_CLASS });
+	const iconEl = createSpan({ cls: FOLDER_NOTE_ICON_CLASS, attr: { 'aria-label': 'Has a folder note' } });
 	const iconName = plugin.settings.folderNoteIconName?.trim() || DEFAULT_FOLDER_NOTE_ICON;
 	setIcon(iconEl, iconName);
 	if (!iconEl.firstChild) setIcon(iconEl, DEFAULT_FOLDER_NOTE_ICON);
 
+	// Drawn after the name as a small badge so it never looks like a user-assigned icon,
+	// which is drawn before the name (see customIcons.ts).
 	const titleContent = folderTitleEl.querySelector(':scope > .nav-folder-title-content');
-	folderTitleEl.insertBefore(iconEl, titleContent);
+	if (titleContent) {
+		titleContent.after(iconEl);
+	} else {
+		folderTitleEl.appendChild(iconEl);
+	}
 }
 
 /**

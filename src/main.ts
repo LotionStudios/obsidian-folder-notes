@@ -25,6 +25,7 @@ import { FolderOverviewSettings } from './obsidian-folder-overview/src/modals/Se
 import { TabManager } from './events/TabManager';
 import './functions/ListComponent';
 import { handleDelete } from './events/handleDelete';
+import { CustomIconManager } from './functions/customIcons';
 import {
 	addCSSClassToFileExplorerEl, getFileExplorerElement, removeCSSClassFromFileExplorerEL,
 	refreshAllFolderStyles, setActiveFolder, removeActiveFolder, removeAllFolderNoteIcons,
@@ -80,6 +81,7 @@ export default class FolderNotesPlugin extends Plugin {
 	settingsTab!: SettingsTab;
 	activeFolderDom!: HTMLElement | null;
 	activeFileExplorer!: FileExplorerWorkspaceLeaf;
+	customIcons: CustomIconManager | null = null;
 	fmtpHandler: FrontMatterTitlePluginHandler | null = null;
 	hoveredElement: HTMLElement | null = null;
 	mouseEvent: MouseEvent | null = null;
@@ -219,6 +221,8 @@ export default class FolderNotesPlugin extends Plugin {
 		}
 
 		registerFileExplorerObserver(this);
+		this.customIcons = new CustomIconManager(this);
+		this.customIcons.load();
 
 		const fileExplorer = getFileExplorer(this);
 		// @ts-expect-error use internal API
@@ -626,6 +630,7 @@ export default class FolderNotesPlugin extends Plugin {
 		activeDocument.body.classList.remove('fn-whitespace-stop-collapsing');
 		removeActiveFolder(this);
 		removeAllFolderNoteIcons();
+		this.customIcons?.unload();
 		if (this.fmtpHandler) {
 			this.fmtpHandler.deleteEvent();
 		}
