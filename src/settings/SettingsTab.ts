@@ -55,6 +55,8 @@ export interface FolderNotesSettings {
 	settingsTab: string;
 	supportedFileTypes: string[];
 	boldName: boolean;
+	folderNoteIcon: boolean;
+	folderNoteIconName: string;
 	boldNameInPath: boolean;
 	cursiveName: boolean;
 	cursiveNameInPath: boolean;
@@ -150,6 +152,8 @@ export const DEFAULT_SETTINGS: FolderNotesSettings = {
 	settingsTab: 'general',
 	supportedFileTypes: ['md', 'canvas', 'base'],
 	boldName: false,
+	folderNoteIcon: true,
+	folderNoteIconName: 'file-text',
 	boldNameInPath: false,
 	cursiveName: false,
 	cursiveNameInPath: false,

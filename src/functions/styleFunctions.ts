@@ -1,4 +1,4 @@
-import { TFile, TFolder } from 'obsidian';
+import { TFile, TFolder, setIcon } from 'obsidian';
 import type FolderNotesPlugin from '../main';
 import {
 	getDetachedFolder,
@@ -164,6 +164,9 @@ export async function addCSSClassToFileExplorerEl(
 		}
 	} else {
 		fileExplorerItem.addClass(cssClass);
+		if (cssClass === 'has-folder-note') {
+			syncFolderNoteIcon(fileExplorerItem, true, plugin as FolderNotesPlugin);
+		}
 		activeDocument.querySelectorAll(`[data-path='${CSS.escape(path)}']`).forEach((item) => {
 			item.addClass(cssClass);
 		});
@@ -195,7 +198,9 @@ export function removeCSSClassFromFileExplorerEL(
 		return;
 	}
 	fileExplorerItem.removeClass(cssClass);
-
+	if (cssClass === 'has-folder-note') {
+		syncFolderNoteIcon(fileExplorerItem, false, plugin);
+	}
 }
 
 export function getFileExplorerElement(
@@ -250,4 +255,43 @@ export function removeActiveFolder(plugin: FolderNotesPlugin): void {
 		plugin.activeFolderDom?.removeClass('has-focus');
 		plugin.activeFolderDom = null;
 	}
+}
+
+export const FOLDER_NOTE_ICON_CLASS = 'fn-folder-note-icon';
+export const DEFAULT_FOLDER_NOTE_ICON = 'file-text';
+
+/**
+ * @description Adds or removes the Lucide marker icon on a folder title in the file explorer.
+ * The icon is display only: folder and note names on disk are never changed.
+ */
+export function syncFolderNoteIcon(
+	folderTitleEl: HTMLElement,
+	show: boolean,
+	plugin: FolderNotesPlugin,
+): void {
+	folderTitleEl.querySelectorAll(`:scope > .${FOLDER_NOTE_ICON_CLASS}`)
+		.forEach((iconEl) => iconEl.remove());
+	if (!show || !plugin.settings.folderNoteIcon) return;
+	if (!folderTitleEl.classList.contains('nav-folder-title')) return;
+
+	const iconEl = createSpan({ cls: FOLDER_NOTE_ICON_CLASS });
+	const iconName = plugin.settings.folderNoteIconName?.trim() || DEFAULT_FOLDER_NOTE_ICON;
+	setIcon(iconEl, iconName);
+	if (!iconEl.firstChild) setIcon(iconEl, DEFAULT_FOLDER_NOTE_ICON);
+
+	const titleContent = folderTitleEl.querySelector(':scope > .nav-folder-title-content');
+	folderTitleEl.insertBefore(iconEl, titleContent);
+}
+
+/**
+ * @description Removes every marker icon, then redraws them from the current settings.
+ */
+export function refreshFolderNoteIcons(plugin: FolderNotesPlugin): void {
+	removeAllFolderNoteIcons();
+	activeDocument.querySelectorAll<HTMLElement>('.nav-folder-title.has-folder-note')
+		.forEach((el) => syncFolderNoteIcon(el, true, plugin));
+}
+
+export function removeAllFolderNoteIcons(): void {
+	activeDocument.querySelectorAll(`.${FOLDER_NOTE_ICON_CLASS}`).forEach((el) => el.remove());
 }

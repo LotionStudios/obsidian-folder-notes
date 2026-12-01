@@ -1,6 +1,7 @@
 /* eslint-disable max-len */
 import { Setting } from 'obsidian';
 import type { SettingsTab } from './SettingsTab';
+import { DEFAULT_FOLDER_NOTE_ICON, refreshFolderNoteIcons } from 'src/functions/styleFunctions';
 export async function renderFileExplorer(settingsTab: SettingsTab): Promise<void> {
 	const containerEl = settingsTab.settingsPage;
 
@@ -109,6 +110,34 @@ export async function renderFileExplorer(settingsTab: SettingsTab): Promise<void
 	}
 
 	settingsTab.settingsPage.createEl('h3', { text: 'Style settings' });
+
+	new Setting(containerEl)
+		.setName('Show icon on folders with a folder note')
+		.setDesc('Show a Lucide icon before the name of every folder that has a folder note. Display only; folder names are not changed.')
+		.addToggle((toggle) =>
+			toggle
+				.setValue(settingsTab.plugin.settings.folderNoteIcon)
+				.onChange(async (value) => {
+					settingsTab.plugin.settings.folderNoteIcon = value;
+					await settingsTab.plugin.saveSettings();
+					refreshFolderNoteIcons(settingsTab.plugin);
+				}),
+		);
+
+	new Setting(containerEl)
+		.setName('Folder note icon')
+		.setDesc(`Lucide icon name, for example ${DEFAULT_FOLDER_NOTE_ICON}, notebook-text or star (see lucide.dev). Unknown names fall back to ${DEFAULT_FOLDER_NOTE_ICON}.`)
+		.addText((text) =>
+			text
+				.setPlaceholder(DEFAULT_FOLDER_NOTE_ICON)
+				.setValue(settingsTab.plugin.settings.folderNoteIconName)
+				.onChange(async (value) => {
+					settingsTab.plugin.settings.folderNoteIconName = value.trim();
+					await settingsTab.plugin.saveSettings();
+					refreshFolderNoteIcons(settingsTab.plugin);
+				}),
+		);
+
 
 	new Setting(containerEl)
 		.setName('Highlight folder in the file explorer')

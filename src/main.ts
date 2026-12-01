@@ -27,7 +27,7 @@ import './functions/ListComponent';
 import { handleDelete } from './events/handleDelete';
 import {
 	addCSSClassToFileExplorerEl, getFileExplorerElement, removeCSSClassFromFileExplorerEL,
-	refreshAllFolderStyles, setActiveFolder, removeActiveFolder,
+	refreshAllFolderStyles, setActiveFolder, removeActiveFolder, removeAllFolderNoteIcons,
 } from './functions/styleFunctions';
 import { getExcludedFolder } from './ExcludeFolders/functions/folderFunctions';
 import { getFileExplorer } from './functions/utils';
@@ -625,6 +625,7 @@ export default class FolderNotesPlugin extends Plugin {
 		activeDocument.body.classList.remove('hide-folder-note');
 		activeDocument.body.classList.remove('fn-whitespace-stop-collapsing');
 		removeActiveFolder(this);
+		removeAllFolderNoteIcons();
 		if (this.fmtpHandler) {
 			this.fmtpHandler.deleteEvent();
 		}

@@ -357,3 +357,17 @@ body.fn-hide-collapse-icon.only-has-folder-note:not(.is-collapsed):not(.show-fol
         display: block;
     }
 }
+
+/* Lucide marker icon on folders that have a folder note (display only) */
+.nav-folder-title .fn-folder-note-icon {
+	display: inline-flex;
+	align-items: center;
+	flex-shrink: 0;
+	margin-inline-end: var(--size-4-1);
+	color: var(--icon-color);
+}
+
+.nav-folder-title .fn-folder-note-icon svg {
+	width: var(--icon-xs);
+	height: var(--icon-xs);
+}
