@@ -19,6 +19,7 @@ import {
 	openFolderNote,
 	extractFolderName,
 	detachFolderNote,
+	openAttachFolderNoteModal,
 } from './functions/folderNoteFunctions';
 import { ExcludedFolder } from './ExcludeFolders/ExcludeFolder';
 import { getFolderPathFromString, getFileExplorerActiveFolder } from './functions/utils';
@@ -390,7 +391,19 @@ export class Commands {
 						return;
 					}
 
+					const addAttachItem = (): void => {
+						folderMenu.addItem((item) => {
+							item.setTitle('Attach folder note');
+							item.setIcon('link-2');
+							item.onClick(() => {
+								if (!(file instanceof TFolder)) return;
+								openAttachFolderNoteModal(this.plugin, file);
+							});
+						});
+					};
+
 					if (detachedExcludedFolder) {
+						addAttachItem();
 						folderMenu.addItem((item) => {
 							item.setTitle('Remove folder from detached folders');
 							item.setIcon('trash');
@@ -423,14 +436,8 @@ export class Commands {
 					const folderNote = getFolderNote(this.plugin, file.path);
 
 					if (folderNote instanceof TFile && !detachedExcludedFolder) {
-						folderMenu.addItem((item) => {
-							item.setTitle('Delete folder note');
-							item.setIcon('trash');
-							item.onClick(() => {
-								void deleteFolderNote(this.plugin, folderNote, true);
-							});
-						});
-
+						// No direct "Delete folder note" here: detach the folder note
+						// first, then delete the note like any other file.
 						folderMenu.addItem((item) => {
 							item.setTitle('Open folder note');
 							item.setIcon('chevron-right-square');
@@ -475,6 +482,8 @@ export class Commands {
 							}
 						}
 					} else {
+						addAttachItem();
+
 						folderMenu.addItem((item) => {
 							item.setTitle('Create Markdown folder note');
 							item.setIcon('edit');

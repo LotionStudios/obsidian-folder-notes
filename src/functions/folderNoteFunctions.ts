@@ -7,6 +7,7 @@ import {
 	TFolder,
 	TFile,
 	Keymap,
+	Notice,
 	type TAbstractFile,
 	type MarkdownView,
 	type WorkspaceLeaf,
@@ -22,6 +23,8 @@ import {
 import { ExcludedFolder } from '../ExcludeFolders/ExcludeFolder';
 import { getDefaultTemplate, openExcalidrawView } from './excalidraw';
 import { AskForExtensionModal } from 'src/modals/AskForExtension';
+import { AttachFolderNoteModal } from 'src/modals/AttachFolderNote';
+import { decideAttach, folderNoteTargetPath } from 'src/functions/attachPaths';
 import {
 	addCSSClassToFileExplorerEl,
 	removeCSSClassFromFileExplorerEL,
@@ -505,6 +508,89 @@ export function detachFolderNote(plugin: FolderNotesPlugin, file: TFile): void {
 	void updateCSSClassesForFolderNote(file.path, plugin);
 }
 
+
+/**
+ * True when `file` is the live (not detached) folder note of some folder.
+ */
+function isAttachedFolderNote(plugin: FolderNotesPlugin, file: TFile): boolean {
+	const folder = getFolder(plugin, file);
+	if (!(folder instanceof TFolder)) return false;
+	if (getDetachedFolder(plugin, folder.path)) return false;
+	return getFolderNote(plugin, folder.path)?.path === file.path;
+}
+
+/**
+ * Opens a note picker and makes the chosen existing note the folder note of
+ * `folder`. Never overwrites or deletes: if another file already sits at the
+ * folder-note path, it refuses with a Notice. Renames go through
+ * turnIntoFolderNote, which uses fileManager.renameFile so links are updated.
+ */
+const BLOCKED_NOTICE_MS = 8000;
+
+export function openAttachFolderNoteModal(plugin: FolderNotesPlugin, folder: TFolder): void {
+	const notes = plugin.app.vault.getMarkdownFiles()
+		.filter((f) => !isAttachedFolderNote(plugin, f))
+		.sort((a, b) => a.path.localeCompare(b.path));
+	if (notes.length === 0) {
+		new Notice('No notes available to attach');
+		return;
+	}
+	new AttachFolderNoteModal(plugin.app, folder, notes, (file) => {
+		void attachFolderNote(plugin, folder, file);
+	}).open();
+}
+
+export async function attachFolderNote(
+	plugin: FolderNotesPlugin,
+	folder: TFolder,
+	file: TFile,
+): Promise<void> {
+	const targetPath = folderNoteTargetPath(
+		plugin.settings.folderNoteName,
+		plugin.settings.storageLocation,
+		folder.path,
+		folder.name,
+		folder.parent?.path,
+		file.extension,
+	);
+	if (!targetPath) {
+		new Notice('This folder cannot have a folder note');
+		return;
+	}
+	const detached = getDetachedFolder(plugin, folder.path);
+	const existingPaths = plugin.app.vault.getAllLoadedFiles().map((f) => f.path);
+	const decision = decideAttach(file.path, targetPath, existingPaths);
+
+	if (decision === 'blocked') {
+		new Notice(
+			`Cannot attach: "${targetPath}" already exists. ` +
+			'Rename, move or delete that file first. Nothing was changed.',
+			BLOCKED_NOTICE_MS,
+		);
+		return;
+	}
+
+	if (decision === 'reattach') {
+		if (detached) await deleteExcludedFolder(plugin, detached);
+		void addCSSClassToFileExplorerEl(file.path, 'is-folder-note', false, plugin, true);
+		void addCSSClassToFileExplorerEl(folder.path, 'has-folder-note', false, plugin);
+		new Notice(`Attached "${file.basename}" as the folder note for "${folder.name}"`);
+		return;
+	}
+
+	try {
+		// folderNote is null: the target path is free, so nothing gets moved aside.
+		await turnIntoFolderNote(plugin, file, folder, null, true);
+		if (file.path !== targetPath) {
+			new Notice(`Could not attach "${file.basename}". Nothing was renamed.`);
+			return;
+		}
+		new Notice(`Attached "${file.basename}" as the folder note for "${folder.name}"`);
+	} catch (error) {
+		console.error('Folder notes: attach failed', error);
+		new Notice(`Could not attach "${file.basename}": ${String(error)}`);
+	}
+}
 
 export function getFolder(
 	plugin: FolderNotesPlugin,
